@@ -400,8 +400,21 @@ def _strip_string(string):
 
 
 
+def _remove_outer_math_delimiters(s: str) -> str:
+    body=s.strip()
+    if body.endswith('.'):
+        body=body[:-1].rstrip()
+    ends=((r'\(',r'\)'),(r'\[',r'\]'))
+    for left,right in ends:
+        if body.startswith(left) and body.endswith(right):
+            value=body[2:-2]
+            if value.strip() and not any(token in value for pair in ends for token in pair):
+                return value.strip()
+    return s
+
+
 def find_math_answer(s: str) -> str:
-    s = s.lower()
+    s = _remove_outer_math_delimiters(s).lower()
     if '{}' in s:
         s = s.replace('{}', '')
 
